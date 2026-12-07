@@ -107,6 +107,15 @@ section h2::before{content:"\262F\FE0E\A0 "}
 .serow .pr{direction:ltr;text-align:center}
 .xdel{background:none;border:1px solid var(--line);border-radius:8px;padding:4px 10px}
 #p-settings{animation:pgin2 1.1s ease backwards}
+.crow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+.crow label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:6px}
+.crow input{width:100%;font-size:1.3rem;font-weight:600;text-align:center;direction:ltr;padding:10px}
+.crow .mini{margin-top:6px}
+.four{margin-top:4px}
+.cres{text-align:center;margin:14px 0 8px;padding:14px;border-radius:14px;background:#111;color:#f4f4f4}
+.cmin b{font-size:1.5rem;font-weight:800}
+.ctotal b{font-size:2.6rem;font-weight:800;line-height:1.3}
+.cline{font-size:.85rem;color:#bdbdbd;min-height:1.2em}
 .lditem{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:.9rem}
 #oSearch{width:100%;margin-bottom:8px}
 .trow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 6px;border-bottom:1px solid var(--line)}
@@ -132,7 +141,7 @@ section h2::before{content:"\262F\FE0E\A0 "}
     <div class="brand">مدیریت یین یانگ</div>
     <button class="gear" id="gear" type="button" aria-label="تنظیمات"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.488.488 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.07.63-.07.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
   </header>
-  <nav class="tabs"><button data-tab="order" type="button">سفارش</button><button data-tab="sys" type="button">سیستم‌ها</button></nav>
+  <nav class="tabs"><button data-tab="order" type="button">سفارش</button><button data-tab="sys" type="button">سیستم</button></nav>
 
   <div id="p-order">
     <section id="oTop">
@@ -148,7 +157,21 @@ section h2::before{content:"\262F\FE0E\A0 "}
 
   <div id="p-sys" hidden>
     <div class="top"><div class="rate"><label for="rate">قیمت هر دقیقه (تومان)</label><input id="rate" type="number" inputmode="numeric" min="0" step="100"></div></div>
-    <div id="cards"></div>
+    <section id="calc">
+      <h2>ماشین حساب سیستم</h2>
+      <div class="crow">
+        <div><label for="tIn">ساعت ورود</label><input id="tIn" inputmode="numeric" placeholder="3:50" autocomplete="off"><button class="mini" data-now="tIn" type="button">همین الان</button></div>
+        <div><label for="tOut">ساعت خروج</label><input id="tOut" inputmode="numeric" placeholder="4:50" autocomplete="off"><button class="mini" data-now="tOut" type="button">همین الان</button></div>
+      </div>
+      <button class="four" id="four" type="button">چهاردسته (+۱۰۰٬۰۰۰ تومان)</button>
+      <div class="cres">
+        <div class="cmin"><b id="cMin">۰</b> دقیقه</div>
+        <div class="ctotal"><b id="cTot">۰</b> <small>تومان</small></div>
+        <div class="cline" id="cLine"></div>
+      </div>
+      <p class="muted" id="cNote"></p>
+      <button class="mini" id="cClear" type="button">پاک کردن</button>
+    </section>
   </div>
 
   <div id="p-settings" hidden>
@@ -182,13 +205,12 @@ var KEY="gamenet-v1",fa=new Intl.NumberFormat("fa-IR"),O={};
 try{var raw=localStorage.getItem(KEY);if(raw){var o0=JSON.parse(raw);if(o0&&typeof o0==="object")O=o0}}catch(e){}
 var S={
   rate:O.rate>=0?O.rate:2500,
-  sys:(Array.isArray(O.sys)&&O.sys.length===4)?O.sys:[null,null,null,null],
   prices:(O.prices&&typeof O.prices==="object")?O.prices:{},
   tcalc:(O.tcalc&&typeof O.tcalc==="object")?O.tcalc:{},
   tab:O.tab==="sys"?"sys":"order",
   cmenu:Array.isArray(O.cmenu)?O.cmenu:null
 };
-function save(){try{O.rate=S.rate;O.sys=S.sys;O.prices=S.prices;O.tcalc=S.tcalc;O.tab=S.tab;if(S.cmenu)O.cmenu=S.cmenu;else delete O.cmenu;localStorage.setItem(KEY,JSON.stringify(O))}catch(e){}}
+function save(){try{O.rate=S.rate;O.prices=S.prices;O.tcalc=S.tcalc;O.tab=S.tab;if(S.cmenu)O.cmenu=S.cmenu;else delete O.cmenu;localStorage.setItem(KEY,JSON.stringify(O))}catch(e){}}
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function f(n){return fa.format(n)}
@@ -214,21 +236,21 @@ function pastTs(h,m){
 }
 function beep(){try{var C=window.AudioContext||window.webkitAudioContext,x=new C(),o=x.createOscillator(),g=x.createGain();o.connect(g);g.connect(x.destination);o.frequency.value=880;g.gain.value=.15;o.start();setTimeout(function(){o.stop();x.close()},800)}catch(e){}}
 var DEF=[];
-[["صبحانه",[["صبحانه انگلیسی",568],["املت پیتزایی",368],["املت دونفره",298],["املت تک نفره",248],["نیمرو مخصوص",268],["نیمرو تن ماهی",248],["نیمرو کلاسیک",158]]],
-["قلیان",[["دوسیب",298],["لیدی کیلر",298],["ردبول",298],["پاسارگاد",298],["شیرنارگیل",338],["دوسیب آلبالو",298],["سیب یخ",298],["مرد انگلیسی",298],["موهیتوو",298],["کوکاکولا",298],["شلیل",298],["بیسکوییت",298],["لاو",298],["شب های مسکو",298],["تمشک بستنی",298],["هندوانه یخ",298],["هاوایی",298]]],
-["نوشیدنی گرم",[["جینجر شات",158],["سینگل اسپرسو (لاین انتخابی)",98],["دبل اسپرسو (لاین انتخابی)",128],["مارشچاکلت",348],["پاپس چاکلت",318],["شیرنوتلا",288],["یانگ لوتوس",328],["موکا",258],["کارامل ماکیاتو",258],["لته (سیروپ انتخابی)",258],["کاپوچینو (سیروپ انتخابی)",238],["لته",238],["هات چاکلت",238],["کاپوچینو",218],["ماسالا",218],["کِرَک",218],["آمریکانو",158],["دمنوش گوارش",138],["دمنوش آرامش",138],["چای زنجبیل",138],["دمنوش بابونه",98],["چای مخصوص",88],["چای ساده",68]]],
-["آیس کافی",[["آفو تیرامیسو",428],["آفو کوکورِئو",368],["آفومارشمالو",368],["آفو دُبی چاکلت",338],["آفولوتوس",338],["آفوپسته",338],["آفو چاکلت",268],["آفوگاتو",268],["آیس زعفران پسته",338],["آیس کارامل ماکیاتو",248],["آیس لته سیروپ انتخابی",248],["آیس لته",228],["آیس آمریکانو",158]]],
-["ماکتیل",[["اورتِگا",398],["کوکو اِسنو میلک",368],["سولاریس",328],["سان فِرِش",328],["لِمون مَنگو",298],["رِد لایم",298],["اقیانوس",298],["لیموناد",238],["موهیتو",238]]],
-["اسموتی",[["پینکتوس",388],["رِدتوس",388],["اُکاتوس",368],["پامپورا",368]]],
-["شیک",[["شیک خرما",398],["شیک قهوه نارگیل",388],["شیک کِرَن بِری",378],["شیک بلوبری",378],["شیک لوتوس",378],["شیک وایت پسته",368],["شیک مارشمالو",338],["شیک یونیکورن",338],["شیک نوتلا",338],["شیک موکا",328],["شیک زعفران پسته",328],["شیک اسپرسو",328],["شیک شکلاتی",328]]],
-["بابلتی",[["بابلتی پیناکولادا",388],["بابلتی کوکوکافی",388],["بابلتی کاپوچینو",388],["بابلتی دبل چاکلت",388],["بابلتی کارامل",388],["بابلتی بلوبری",388],["بابلتی توت فرنگی",388],["بابلتی انبه",388]]],
+[["صبحانه",[["صبحانه انگلیسی",568],["املت پیتزایی",368],["املت دونفره",298],["املت تک‌نفره",248],["نیمرو مخصوص",268],["نیمرو تن ماهی",248],["نیمرو کلاسیک",158]]],
+["قلیان",[["دوسیب",298],["لیدی کیلر",298],["ردبول",298],["پاسارگاد",298],["شیرنارگیل",338],["دوسیب آلبالو",298],["سیب یخ",298],["مرد انگلیسی",298],["موهیتوو",298],["کوکاکولا",298],["شلیل",298],["بیسکوییت",298],["لاو",298],["شب‌های مسکو",298],["تمشک بستنی",298],["هندوانه یخ",298],["هاوایی",298]]],
+["نوشیدنی گرم",[["جینجر شات",158],["سینگل اسپرسو (لاین انتخابی)",98],["دبل اسپرسو (لاین انتخابی)",128],["مارش‌چاکلت",348],["پاپس چاکلت",318],["شیر نوتلا",288],["یانگ لوتوس",328],["موکا",258],["کارامل ماکیاتو",258],["لته با سیروپ انتخابی",258],["کاپوچینو با سیروپ انتخابی",238],["لته",238],["هات چاکلت",238],["کاپوچینو",218],["ماسالا",218],["کِرَک",218],["آمریکانو",158],["دمنوش گوارش",138],["دمنوش آرامش",138],["چای زنجبیل",138],["دمنوش بابونه",98],["چای مخصوص",88],["چای ساده",68]]],
+["آیس کافی",[["آفو تیرامیسو",428],["آفو کوکورِئو",368],["آفو مارشمالو",368],["آفو دبی چاکلت",338],["آفو لوتوس",338],["آفو پسته",338],["آفو چاکلت",268],["آفوگاتو",268],["آیس زعفران پسته",338],["آیس کارامل ماکیاتو",248],["آیس لته با سیروپ انتخابی",248],["آیس لته",228],["آیس آمریکانو",158]]],
+["ماکتیل",[["اورتگا",398],["کوکو اسنو میلک",368],["سولاریس",328],["سان فرش",328],["لمون منگو",298],["رد لایم",298],["اقیانوس",298],["لیموناد",238],["موهیتو",238]]],
+["اسموتی",[["پینکتوس",388],["ردتوس",388],["اکاتوس",368],["پامپورا",368]]],
+["شیک",[["شیک خرما",398],["شیک قهوه نارگیل",388],["شیک کرن‌بری",378],["شیک بلوبری",378],["شیک لوتوس",378],["شیک وایت پسته",368],["شیک مارشمالو",338],["شیک یونیکورن",338],["شیک نوتلا",338],["شیک موکا",328],["شیک زعفران پسته",328],["شیک اسپرسو",328],["شیک شکلاتی",328]]],
+["بابل تی",[["بابل تی پیناکولادا",388],["بابل تی کوکوکافی",388],["بابل تی کاپوچینو",388],["بابل تی دبل چاکلت",388],["بابل تی کارامل",388],["بابل تی بلوبری",388],["بابل تی توت‌فرنگی",388],["بابل تی انبه",388]]],
 ["پکیج غذا و فینگرفود",[["بشقاب اسنک مرغ",598],["بشقاب اسنک مکزیکی",518],["بشقاب اسنک پیتزایی",498],["ذرت مکزیکی مخصوص",398],["ذرت مکزیکی پیتزایی",348],["ذرت مکزیکی",318]]],
-["سیب زمینی",[["چیزفرایز خانواده",1238],["چیکن فرایز",768],["چیز فرایز",648],["چیپس فرایز",548],["سیب مکزیکی",548],["یانگ دیپ",538],["ماشروم فرایز",498],["سیب ساده دونفره",358],["سیب ساده تک نفره",288]]],
+["سیب‌زمینی",[["چیزفرایز خانواده",1238],["چیکن فرایز",768],["چیز فرایز",648],["چیپس فرایز",548],["سیب مکزیکی",548],["یانگ دیپ",538],["ماشروم فرایز",498],["سیب ساده دونفره",358],["سیب ساده تک‌نفره",288]]],
 ["پاستا",[["چیکن آلفردو",538],["آرابیتا",518]]],
 ["دسر",[["کیک بستنی",318],["تیرامیسو دونفره",388],["کیک سه شیر",318],["تیرامیسو",318],["سن سباستین",288],["کیک خیس شکلاتی",138]]],
-["سوشی",[["دابل شریمپ رول (w shrimp)",998],["چیکن کریسپی اوراماکی (chicken Krispy Oramaki)",898],["پینک سوشی (pink sushi)",978],["اِبی اوراماکی (Ebi Oramaki)",898],["اونا ماکی (Ona Maki)",798],["ابی نیگیری (Ebi Nigiri)",798],["چیکن کریسپی نیگیری (chicken Krispy Nigiri)",798]]],
-["نودل",[["چیکن لومِین",398],["شِریمپ کریسپی",388],["چیکن وِیج",388],["مکزیکی",348],["بلو تاکیس",338],["چیلی سیراچا",288]]],
-["ساندویچ",[["ساندویچ گوشت",498],["ساندویچ مرغ",418],["ساندویچ هات داگ پنیری",298],["ساندویچ ژامبون گوشت",298]]]
+["سوشی",[["دابل شریمپ رول",998],["چیکن کریسپی اوراماکی",898],["پینک سوشی",978],["ابی اوراماکی",898],["اونا ماکی",798],["ابی نیگیری",798],["چیکن کریسپی نیگیری",798]]],
+["نودل",[["چیکن لومین",398],["شریمپ کریسپی",388],["چیکن ویج",388],["مکزیکی",348],["بلو تاکیس",338],["چیلی سیراچا",288]]],
+["ساندویچ",[["ساندویچ گوشت",498],["ساندویچ مرغ",418],["ساندویچ هات‌داگ پنیری",298],["ساندویچ ژامبون گوشت",298]]]
 ].forEach(function(g){g[1].forEach(function(x){DEF.push({c:g[0],n:x[0],p:x[1]*1000})})});
 function pkey(m){return m.c+"|"+m.n}
 function buildMenu(){
@@ -236,7 +258,7 @@ function buildMenu(){
   return DEF.map(function(m){var v=S.prices[pkey(m)];return{c:m.c,n:m.n,p:(typeof v==="number"&&v>=0)?v:m.p}});
 }
 /* با عوض شدن این عدد، منوی ذخیره‌شده روی هر دستگاه با منوی جدید جایگزین می‌شه */
-var MENU_VER=2;
+var MENU_VER=3;
 if(O.menuVer!==MENU_VER){S.cmenu=null;S.prices={};O.menuVer=MENU_VER;save()}
 var MENU=buildMenu();
 function persistMenu(){S.cmenu=MENU.map(function(m){return{c:m.c,n:m.n,p:m.p}});save()}
@@ -296,64 +318,31 @@ $("oClear").addEventListener("click",function(){
 });
 
 /* ---------- صفحه سیستم‌ها ---------- */
-var ed=null,FOUR=100000;
-function editRow(label){return '<div class="edit"><input class="st" inputmode="numeric" placeholder="مثلاً 3:50" autocomplete="off"><button data-act="ok" type="button">'+label+'</button><button data-act="cancel" type="button">لغو</button></div>'}
-function render(){
-  var h="";
-  S.sys.forEach(function(s,i){
-    h+='<div class="card" data-i="'+i+'"><div class="head"><h2>سیستم '+f(i+1)+'</h2><span class="tag '+(s?'busy">در حال بازی':'free">آزاد')+'</span></div>';
-    if(!s){h+='<button class="big go" data-act="start" type="button">شروع</button>'+(ed===i?editRow("شروع"):'<button class="mini" data-act="edit" type="button">شروع با ساعت دستی</button>')+'</div>';return}
-    h+='<div class="since">شروع از ساعت '+hm(s.s)+'</div>'+(ed===i?editRow("ثبت"):'<button class="mini" data-act="edit" type="button">تنظیم ساعت شروع</button>')+'<div class="clock" data-r="clock"></div>';
-    h+='<div class="line"><span data-r="m"></span><span data-r="tc"></span></div>';
-    if(s.four)h+='<div class="line"><span>چهاردسته</span><span>'+f(FOUR)+' تومان</span></div>';
-    h+='<div class="sum"><span>جمع کل</span><span><b data-r="tot"></b> تومان</span></div>';
-    if(s.stop){
-      h+='<div class="since">⏸ تایم متوقف شد</div>';
-      h+='<button class="four'+(s.four?' on':'')+'" data-act="four" type="button">'+(s.four?'✓ چهاردسته (+'+f(FOUR)+') · برای برداشتن بزن':'چهاردسته (+'+f(FOUR)+' تومان)')+'</button>';
-      h+='<div class="payrow"><button class="big stop" data-act="end" type="button">آزاد کردن سیستم</button><button class="big go" data-act="resume" type="button">ادامه</button></div>';
-    }else h+='<button class="big stop" data-act="stopask" type="button">پایان</button>';
-    h+='</div>';
-  });
-  $("cards").innerHTML=h;
-  tick();
+var FOUR=100000,four=false;
+function nowStr(){var d=new Date();return (d.getHours()%12||12)+":"+String(d.getMinutes()).padStart(2,"0")}
+function calc(){
+  var vi=$("tIn").value,vo=$("tOut").value,a=parseT(vi),b=parseT(vo),mn=0,note="",ok=!!(a&&b);
+  if(ok)mn=(((b.h*60+b.m)-(a.h*60+a.m))%720+720)%720;
+  else if(vi||vo)note="ساعت‌ها رو مثل 3:50 بنویس (بدون AM و PM).";
+  $("tIn").style.borderColor=(vi&&!a)?"#e5484d":"";
+  $("tOut").style.borderColor=(vo&&!b)?"#e5484d":"";
+  var t=(ok?mn*S.rate:0)+(four?FOUR:0);
+  $("cMin").textContent=f(mn);$("cTot").textContent=f(t);
+  var ln=[];
+  if(ok)ln.push(f(mn)+" دقیقه × "+f(S.rate)+" = "+f(mn*S.rate));
+  if(four)ln.push("چهاردسته "+f(FOUR));
+  $("cLine").textContent=ln.join(" + ");
+  $("cNote").textContent=note;
+  $("four").className="four"+(four?" on":"");
+  $("four").textContent=four?"✓ چهاردسته (+"+f(FOUR)+") · برای برداشتن بزن":"چهاردسته (+"+f(FOUR)+" تومان)";
 }
-function tick(){
-  var now=Date.now();
-  S.sys.forEach(function(s,i){
-    if(!s)return;
-    var c=document.querySelector('.card[data-i="'+i+'"]');if(!c)return;
-    var te=eff(s,now),sec=Math.max(0,Math.floor((te-s.s)/1000)),m=mins(s.s,te);
-    c.querySelector('[data-r="clock"]').textContent=f(Math.floor(sec/3600))+":"+p2(Math.floor(sec%3600/60))+":"+p2(sec%60);
-    c.querySelector('[data-r="m"]').textContent="زمان: "+f(m)+" دقیقه";
-    c.querySelector('[data-r="tc"]').textContent=f(m*S.rate)+" تومان";
-    c.querySelector('[data-r="tot"]').textContent=f(m*S.rate+(s.four?FOUR:0));
-  });
-}
-$("cards").addEventListener("keydown",function(ev){
-  if(ev.key==="Enter"&&ev.target.classList.contains("st")){var b=ev.target.parentNode.querySelector('[data-act="ok"]');if(b)b.click()}
-});
-$("cards").addEventListener("click",function(ev){
-  var b=ev.target.closest("[data-act]");if(!b)return;
-  var c=b.closest(".card"),i=+c.dataset.i,s=S.sys[i],a=b.dataset.act;
-  if(a==="edit"){ed=i;render();var q=document.querySelector('.card[data-i="'+i+'"] .st');if(q)q.focus();return}
-  if(a==="cancel"){ed=null;render();return}
-  if(a==="ok"){
-    var inp=c.querySelector(".st"),t=parseT(inp.value);
-    if(!t){inp.style.borderColor="#e5484d";inp.focus();return}
-    var ts=pastTs(t.h,t.m);
-    if(s)s.s=ts;else S.sys[i]={s:ts};
-    ed=null;save();render();return;
-  }
-  if(a==="stopask"){s.stop=s.stop||Date.now();save();render();return}
-  if(a==="resume"){if(s.stop){s.pz=(s.pz||0)+(Date.now()-s.stop);delete s.stop}save();render();return}
-  if(a==="four"){s.four=!s.four;save();render();return}
-  ed=null;
-  if(a==="start"){S.sys[i]={s:Date.now()}}
-  else if(a==="end"){S.sys[i]=null}
-  save();render();
-});
+$("tIn").addEventListener("input",calc);
+$("tOut").addEventListener("input",calc);
+document.querySelectorAll("[data-now]").forEach(function(bt){bt.addEventListener("click",function(){$(bt.dataset.now).value=nowStr();calc()})});
+$("four").addEventListener("click",function(){four=!four;calc()});
+$("cClear").addEventListener("click",function(){$("tIn").value="";$("tOut").value="";four=false;calc()});
 $("rate").value=S.rate;
-$("rate").addEventListener("input",function(){S.rate=Math.max(0,parseFloat(this.value)||0);save();tick()});
+$("rate").addEventListener("input",function(){S.rate=Math.max(0,parseFloat(this.value)||0);save();calc()});
 
 /* ---------- تنظیمات منو ---------- */
 function cats(){var n=[];MENU.forEach(function(m){if(n.indexOf(m.c)<0)n.push(m.c)});return n}
@@ -437,8 +426,7 @@ $("gear").addEventListener("click",openSettings);
 $("setBack").addEventListener("click",function(){setTab(S.tab)});
 document.querySelector(".tabs").addEventListener("click",function(ev){var b=ev.target.closest("button");if(b)setTab(b.dataset.tab)});
 
-oFill();oSummary();render();setTab(S.tab);
-setInterval(tick,1000);
+oFill();oSummary();calc();setTab(S.tab);
 })();
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
 </script>
